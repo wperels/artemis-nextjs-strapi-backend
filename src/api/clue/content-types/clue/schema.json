@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "clues",
+  "info": {
+    "singularName": "clue",
+    "pluralName": "clues",
+    "displayName": "Clue",
+    "description": "One step in a hunt, linked to an Artemis milestone."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "prompt": {
+      "type": "text",
+      "required": true
+    },
+    "answer": {
+      "type": "string",
+      "required": true,
+      "private": true
+    },
+    "sequenceNumber": {
+      "type": "integer",
+      "required": true,
+      "min": 1
+    },
+    "hint": {
+      "type": "text"
+    },
+    "hunt": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::hunt.hunt",
+      "inversedBy": "clues"
+    },
+    "artemisMilestone": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::artemis-milestone.artemis-milestone",
+      "inversedBy": "clues"
+    }
+  }
+}
