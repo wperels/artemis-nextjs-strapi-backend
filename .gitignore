@@ -86,6 +86,7 @@ public/uploads/*
 .eslintcache
 .cache/
 README_APP_INFO.md
+backups and logs
 
 ############################
 # Node.js
