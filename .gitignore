@@ -144,4 +144,6 @@ node_modules/.strapi/
 
 .tmp/data.db
 !.tmp/backups/
-.tmp/backups/*.db.backup
+.tmp/backups/*.db.backupseed-hunt.js
+scripts/create-hunt-content-types.sh
+seed-hunt.js
