@@ -249,6 +249,7 @@ export interface AdminSession extends Struct.CollectionTypeSchema {
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'admin::session'> &
       Schema.Attribute.Private;
+    metadata: Schema.Attribute.JSON & Schema.Attribute.Private;
     origin: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Private;
@@ -431,12 +432,58 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     registrationToken: Schema.Attribute.String & Schema.Attribute.Private;
     resetPasswordToken: Schema.Attribute.String & Schema.Attribute.Private;
+    resetPasswordTokenExpiresAt: Schema.Attribute.DateTime &
+      Schema.Attribute.Private;
     roles: Schema.Attribute.Relation<'manyToMany', 'admin::role'> &
       Schema.Attribute.Private;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     username: Schema.Attribute.String;
+  };
+}
+
+export interface ApiArtemisMilestoneArtemisMilestone
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'artemis_milestones';
+  info: {
+    description: 'A program event that clues can point to.';
+    displayName: 'Artemis Milestone';
+    pluralName: 'artemis-milestones';
+    singularName: 'artemis-milestone';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    clues: Schema.Attribute.Relation<'oneToMany', 'api::clue.clue'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::artemis-milestone.artemis-milestone'
+    > &
+      Schema.Attribute.Private;
+    milestoneDate: Schema.Attribute.Date;
+    mission: Schema.Attribute.Enumeration<
+      [
+        'artemis_1',
+        'artemis_2',
+        'artemis_3',
+        'artemis_4',
+        'artemis_5',
+        'program',
+      ]
+    > &
+      Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
   };
 }
 
@@ -482,6 +529,49 @@ export interface ApiBlogArticleBlogArticle extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiClueClue extends Struct.CollectionTypeSchema {
+  collectionName: 'clues';
+  info: {
+    description: 'One step in a hunt, linked to an Artemis milestone.';
+    displayName: 'Clue';
+    pluralName: 'clues';
+    singularName: 'clue';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    answer: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private;
+    artemisMilestone: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::artemis-milestone.artemis-milestone'
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    hint: Schema.Attribute.Text;
+    hunt: Schema.Attribute.Relation<'manyToOne', 'api::hunt.hunt'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::clue.clue'> &
+      Schema.Attribute.Private;
+    prompt: Schema.Attribute.Text & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    sequenceNumber: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiEventEvent extends Struct.CollectionTypeSchema {
   collectionName: 'events';
   info: {
@@ -511,6 +601,35 @@ export interface ApiEventEvent extends Struct.CollectionTypeSchema {
     sharedPrice: Schema.Attribute.Integer & Schema.Attribute.Required;
     singlePrice: Schema.Attribute.Integer & Schema.Attribute.Required;
     startingDate: Schema.Attribute.Date & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiHuntHunt extends Struct.CollectionTypeSchema {
+  collectionName: 'hunts';
+  info: {
+    description: 'A scavenger hunt made up of ordered clues.';
+    displayName: 'Hunt';
+    pluralName: 'hunts';
+    singularName: 'hunt';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    clues: Schema.Attribute.Relation<'oneToMany', 'api::clue.clue'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Blocks;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::hunt.hunt'> &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1296,7 +1415,7 @@ export interface PluginUsersPermissionsUser
 }
 
 declare module '@strapi/strapi' {
-  export module Public {
+  export namespace Public {
     export interface ContentTypeSchemas {
       'admin::api-token': AdminApiToken;
       'admin::api-token-permission': AdminApiTokenPermission;
@@ -1306,8 +1425,11 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::artemis-milestone.artemis-milestone': ApiArtemisMilestoneArtemisMilestone;
       'api::blog-article.blog-article': ApiBlogArticleBlogArticle;
+      'api::clue.clue': ApiClueClue;
       'api::event.event': ApiEventEvent;
+      'api::hunt.hunt': ApiHuntHunt;
       'api::info-block.info-block': ApiInfoBlockInfoBlock;
       'api::infoblocks-experience.infoblocks-experience': ApiInfoblocksExperienceInfoblocksExperience;
       'api::infoblocks-experience2.infoblocks-experience2': ApiInfoblocksExperience2InfoblocksExperience2;
