@@ -25,13 +25,18 @@ module.exports = createCoreController('api::clue.clue', ({ strapi }) => ({
 
     const clue = await strapi.documents('api::clue.clue').findOne({
       documentId,
-      fields: ['answer'],
+      fields: ['answer', 'acceptedAnswers'],
     });
 
     if (!clue) {
       return ctx.notFound('Clue not found.');
     }
 
-    ctx.body = { data: { correct: normalize(guess) === normalize(clue.answer) } };
-  },
+    const accepted = [
+      ...(Array.isArray(clue.acceptedAnswers) ? clue.acceptedAnswers : []),
+      clue.answer,
+    ].filter(Boolean).map(normalize);
+
+    ctx.body = { data: { correct: accepted.includes(normalize(guess)) } };
+      },
 }));

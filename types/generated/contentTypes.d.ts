@@ -541,9 +541,8 @@ export interface ApiClueClue extends Struct.CollectionTypeSchema {
     draftAndPublish: false;
   };
   attributes: {
-    answer: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.Private;
+    acceptedAnswers: Schema.Attribute.JSON & Schema.Attribute.Private;
+    answer: Schema.Attribute.String & Schema.Attribute.Private;
     artemisMilestone: Schema.Attribute.Relation<
       'manyToOne',
       'api::artemis-milestone.artemis-milestone'
@@ -551,6 +550,9 @@ export interface ApiClueClue extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    difficultyLevel: Schema.Attribute.Enumeration<['easy', 'medium', 'hard']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'easy'>;
     hint: Schema.Attribute.Text;
     hunt: Schema.Attribute.Relation<'manyToOne', 'api::hunt.hunt'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;

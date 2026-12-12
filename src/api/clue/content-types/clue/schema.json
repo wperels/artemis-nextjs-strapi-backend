@@ -18,8 +18,17 @@
     },
     "answer": {
       "type": "string",
-      "required": true,
       "private": true
+    },
+    "acceptedAnswers": {
+    "type": "json",
+    "private": true
+    },
+    "difficultyLevel": {
+      "type": "enumeration",
+      "enum": ["easy", "medium", "hard"],
+      "default": "easy",
+      "required": true
     },
     "sequenceNumber": {
       "type": "integer",
