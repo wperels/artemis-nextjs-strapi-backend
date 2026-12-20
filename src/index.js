@@ -2,6 +2,7 @@
 
 const fetch = require('node-fetch');
 const cron = require('node-cron');
+const clueIntegrity = require('./utils/clue-integrity');
 
 async function fetchAndSaveAPOD(strapi) {
   try {
@@ -46,7 +47,9 @@ async function fetchAndSaveAPOD(strapi) {
 
 module.exports = {
   async register({ strapi }) {},
-
+  register({ strapi }) {
+    strapi.documents.use(require('./utils/clue-integrity')(strapi));
+  },
   async bootstrap({ strapi }) {
     // Fetch once on boot
     await fetchAndSaveAPOD(strapi);
